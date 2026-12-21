@@ -38,7 +38,6 @@ const CAL_COLORS = {
 };
 const OTHER_COLOR = "#F2C230";
 const WEEKDAYS = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
-const WD_SHORT = ["日", "一", "二", "三", "四", "五", "六"];
 
 const THEME = {
   bgTop: "#232326",
@@ -49,7 +48,7 @@ const THEME = {
   text: "#F5F5F7",
   sub: "#B4B4BB",
   faint: "#7C7C84",
-  today: "#EB4646",
+  weekday: "#FF7B72",   // light red weekday label
 };
 
 function calColor(name) {
@@ -232,52 +231,6 @@ function endMinute(e, today) {
 
 function upcomingOf(todays, today, nowMin) { return todays.filter(e => endMinute(e, today) > nowMin); }
 
-// week lane assignment, same as render.py dark style
-function layoutWeek(events, ws) {
-  const we = ymdAdd(ws, 6);
-  const weekEv = events.filter(e => e.last >= ws && e.first <= we);
-  const occ = [];
-  const row = r => (occ[r] = occ[r] || [false, false, false, false, false, false, false]);
-  const colsOf = e => [Math.max(0, ymdDiff(ws, e.first)), Math.min(6, ymdDiff(ws, e.last))];
-  const placed = [];
-  const multi = weekEv.filter(e => e.multi).sort((a, b) =>
-    cmp(a.first, b.first) || cmp(-ymdDiff(a.first, a.last), -ymdDiff(b.first, b.last)));
-  for (const e of multi) {
-    const [c0, c1] = colsOf(e);
-    let r = 0;
-    for (;;) {
-      let free = true;
-      for (let c = c0; c <= c1; c++) if (row(r)[c]) free = false;
-      if (free) break;
-      r++;
-    }
-    for (let c = c0; c <= c1; c++) row(r)[c] = true;
-    placed.push({ e, r, c0, c1 });
-  }
-  for (let c = 0; c < 7; c++) {
-    const d = ymdAdd(ws, c);
-    const singles = weekEv.filter(e => !e.multi && onDay(e, d)).sort((a, b) =>
-      cmp(a.allDay ? 0 : 1, b.allDay ? 0 : 1) || cmp(a.actualMin, b.actualMin) || cmp(a.start.getTime(), b.start.getTime()));
-    for (const e of singles) {
-      let r = 0;
-      while (row(r)[c]) r++;
-      row(r)[c] = true;
-      placed.push({ e, r, c0: c, c1: c });
-    }
-  }
-  const usedRows = placed.reduce((m, p) => Math.max(m, p.r + 1), 0);
-  return { placed, usedRows, weekEvents: weekEv };
-}
-
-function dayColors(events, ymd, max) {
-  const seen = [];
-  for (const e of todaysEvents(events, ymd)) {
-    if (seen.indexOf(e.color) < 0) seen.push(e.color);
-    if (seen.length >= max) break;
-  }
-  return seen;
-}
-
 // ---------------- data loading ----------------
 function validSchedule(d) {
   return !!d && typeof d === "object" && isYmd(d.today) && Array.isArray(d.events);
@@ -312,19 +265,11 @@ async function loadRemote() {
 }
 
 async function loadNative(today) {
+  // only today's events are shown, so today's range is enough
   const ws = weekStartOf(today);
-  let evs;
-  if (typeof CalendarEvent.between === "function") {
-    evs = await CalendarEvent.between(tpMidnight(ws), tpMidnight(ymdAdd(ws, 7)), []);
-  } else {
-    const a = await CalendarEvent.thisWeek([]), b = await CalendarEvent.today([]);
-    const seen = {};
-    evs = [];
-    for (const e of a.concat(b)) {
-      const k = (e.identifier || "") + "|" + e.title + "|" + +e.startDate;
-      if (!seen[k]) { seen[k] = 1; evs.push(e); }
-    }
-  }
+  const evs = typeof CalendarEvent.between === "function"
+    ? await CalendarEvent.between(tpMidnight(today), tpMidnight(ymdAdd(today, 1)), [])
+    : await CalendarEvent.today([]);
   const events = (evs || []).map(e => ({
     title: e.title,
     start: e.startDate,
@@ -412,15 +357,33 @@ function vstack(parent, w, h) {
   return s;
 }
 
-function bar(parent, hex, w, h) {
+function bar(parent, hex, w, h, a) {
   const b = parent.addStack();
   b.size = new Size(w, h);
-  b.backgroundColor = color(hex);
+  b.backgroundColor = color(hex, a);
   b.cornerRadius = w / 2;
   return b;
 }
 
-function baseWidget(pad) {
+// Widget insets [top, left, bottom, right]. Generous sides so nothing is clipped by the rounded
+// corners of home-screen / CarPlay cards (the old 12/14 cut off the date and the right-hand count).
+const PAD = {
+  small: [14, 16, 14, 16],
+  medium: [14, 18, 14, 18],
+  large: [16, 18, 16, 18],
+  message: [16, 18, 16, 18],
+};
+const DONE_OPACITY = 0.6;   // finished events are dimmed, never hidden
+
+function padOf(kind) { return PAD[kind] || PAD.message; }
+
+// content box [w, h] inside the widget padding
+function innerSize(kind, size) {
+  const p = padOf(kind);
+  return [size[0] - p[1] - p[3], size[1] - p[0] - p[2]];
+}
+
+function baseWidget(kind) {
   const w = new ListWidget();
   const g = new LinearGradient();
   g.colors = [color(THEME.bgTop), color(THEME.bgMid), color(THEME.bgBottom)];
@@ -429,21 +392,11 @@ function baseWidget(pad) {
   g.endPoint = new Point(1, 1);
   w.backgroundGradient = g;
   w.backgroundColor = color(THEME.bgMid);
-  const p = pad == null ? 12 : pad;
-  w.setPadding(p, p + 2, p, p + 2);
+  const p = padOf(kind);
+  w.setPadding(p[0], p[1], p[2], p[3]);
   w.url = CONFIG.openUrl;
   w.refreshAfterDate = new Date(Date.now() + CONFIG.refreshMinutes * 60 * 1000);
   return w;
-}
-
-function panel(parent) {
-  const s = parent.addStack();
-  s.layoutVertically();
-  s.backgroundColor = color(THEME.panel[0], THEME.panel[1]);
-  s.borderColor = color(THEME.border[0], THEME.border[1]);
-  s.borderWidth = 0.6;
-  s.cornerRadius = 14;
-  return s;
 }
 
 // Widget point sizes per screen width (portrait). Under-estimating is safe.
@@ -460,320 +413,171 @@ function widgetSize(family) {
   return T.l;
 }
 
-// one row of the today list: colour bar · time · title
+// one row of the today list: colour bar · time · title (single line). Finished rows are dimmed.
+function rowBarW(fs) { return Math.max(3, Math.round(fs * 0.26 * 2) / 2); }
+function rowGap(fs) { return Math.round(fs * 0.45); }
+
 function addEventRow(parent, row, fs, timeW, rowH, dim) {
+  const op = dim ? DONE_OPACITY : 1;
   const r = hstack(parent, 0, rowH);
   r.centerAlignContent();
-  bar(r, row.color, Math.max(3, fs * 0.26), Math.round(fs * 1.15));
-  r.addSpacer(Math.round(fs * 0.5));
+  bar(r, row.color, rowBarW(fs), Math.round(fs * 1.15), op);
+  r.addSpacer(rowGap(fs));
   const ts = hstack(r, timeW, rowH);
   ts.centerAlignContent();
-  addText(ts, row.time, fs * 0.9, "semiboldMonospacedSystemFont", row.time === "全天" ? THEME.sub : THEME.text,
-    { scale: 0.7, opacity: dim ? 0.45 : 1 });
+  addText(ts, row.time, fs * 0.85, "semiboldMonospacedSystemFont", row.time === "全天" ? THEME.sub : THEME.text,
+    { scale: 0.7, opacity: op });
   ts.addSpacer();
-  r.addSpacer(Math.round(fs * 0.45));
-  addText(r, row.title, fs, "semiboldSystemFont", THEME.text, { scale: 0.85, opacity: dim ? 0.45 : 1 });
+  r.addSpacer(rowGap(fs));
+  addText(r, row.title, fs, "semiboldSystemFont", THEME.text, { scale: 0.85, opacity: op });
   r.addSpacer();
   return r;
+}
+
+// Largest font whose rows all fit in `avail`; otherwise the smallest font and as many rows as fit.
+function fitList(n, avail, fonts) {
+  for (const fs of fonts) {
+    const rowH = Math.round(fs * 1.5);
+    if (Math.max(1, n) * rowH <= avail) return { fs, rowH, rows: Math.floor(avail / rowH) };   // rows = capacity
+  }
+  const fs = fonts[fonts.length - 1], rowH = Math.round(fs * 1.5);
+  return { fs, rowH, rows: Math.max(1, Math.floor(avail / rowH)) };
+}
+
+// Today's full list (render.py order). A "more" row only when it doesn't fit.
+function addTodayList(parent, m, fit, timeW, moreLabel, out) {
+  const { fs, rowH, rows } = fit;
+  if (!m.todays.length) {
+    addText(parent, "今天沒有行程", fs, "mediumSystemFont", THEME.sub);
+    out.list.push({ time: "", title: "今天沒有行程" });
+    return;
+  }
+  let shown = m.todays, more = 0;
+  if (m.todays.length > rows) {
+    shown = m.todays.slice(0, Math.max(0, rows - 1));
+    more = m.todays.length - shown.length;
+  }
+  for (const e of shown) {
+    const row = listRow(e);
+    const done = m.upcoming.indexOf(e) < 0;
+    addEventRow(parent, row, fs, timeW, rowH, done);
+    out.list.push({ time: row.time, title: row.title, color: row.color, done });
+  }
+  if (more) {
+    const label = moreLabel(more);
+    const mr = hstack(parent, 0, rowH);
+    mr.centerAlignContent();
+    mr.addSpacer(rowBarW(fs) + rowGap(fs));
+    addText(mr, label, fs * 0.85, "semiboldSystemFont", THEME.sub);
+    mr.addSpacer();
+    out.list.push({ time: "", title: label });
+  }
+}
+
+const NOTE_H = 13;   // footer status line (離線 / 本機行事曆 …) incl. its spacer
+
+function addNote(w, m, W, out) {
+  if (!m.note) return;
+  w.addSpacer(2);
+  const s = hstack(w, W, NOTE_H - 2);
+  s.centerAlignContent();
+  addText(s, m.note, 8.5, "mediumSystemFont", THEME.faint, { scale: 0.6 });
+  s.addSpacer();
+  out.note = m.note;
+}
+
+// Medium / Large header: 「12月21日 週一」 left, 「共 N 項」 right.
+function addHeader(w, m, W, fs, out) {
+  const dp = ymdParts(m.today), wd = WEEKDAYS[ymdDow(m.today)];
+  const count = "共 " + m.todays.length + " 項";
+  const h = Math.round(fs * 1.3);
+  const hd = hstack(w, W, h);
+  hd.centerAlignContent();
+  addText(hd, dp[1] + "月" + dp[2] + "日", fs, "boldSystemFont", THEME.text);
+  hd.addSpacer(Math.round(fs * 0.4));
+  addText(hd, wd, fs, "boldSystemFont", THEME.weekday);
+  hd.addSpacer();
+  addText(hd, count, Math.round(fs * 0.75), "mediumSystemFont", THEME.sub);
+  out.header = { title: dp[1] + "月" + dp[2] + "日 " + wd, count, note: m.note };
+  return h;
 }
 
 // ---------------- views ----------------
 function buildModel(res, today, now) {
   const events = normalizeEvents(res.data.events);
-  const ws = weekStartOf(today);
   const todays = todaysEvents(events, today);
   const np = tp(now);
   const nowMin = np.ymd === today ? np.h * 60 + np.mi : (np.ymd > today ? 24 * 60 : -1);
   const upcoming = upcomingOf(todays, today, nowMin);
   return {
-    today, ws, events, todays, upcoming, nowMin,
-    week: layoutWeek(events, ws),
+    today, events, todays, upcoming, nowMin,
     note: statusNote(res, today),
     source: res.source,
   };
 }
 
+// Large: header + today's full list, roomy fonts.
 function buildLarge(m, size) {
-  const W = size[0] - 28, H = size[1] - 24;
-  const w = baseWidget(12);
-  const out = { family: "large", lanes: [], list: [] };
-
-  // header
-  const hd = hstack(w, W, 15);
-  hd.centerAlignContent();
-  const tp0 = ymdParts(m.today);
-  addText(hd, tp0[1] + "月" + tp0[2] + "日 " + WEEKDAYS[ymdDow(m.today)], 13, "boldSystemFont", THEME.text);
-  hd.addSpacer();
-  if (m.note) addText(hd, m.note, 9, "mediumSystemFont", THEME.sub, { scale: 0.7 });
-  out.header = { title: tp0[1] + "月" + tp0[2] + "日 " + WEEKDAYS[ymdDow(m.today)], note: m.note };
-  w.addSpacer(6);
-
-  // ---- budget: week lanes vs. today list ----
-  const LANE_H = 13, LANE_GAP = 2, LANE = LANE_H + LANE_GAP;
-  const fixed = 15 + 6 + (6 + 11 + 3 + 22 + 5 + 6) + (9 + 14 + 4) + 6;
-  const avail = H - fixed;
-  const used = m.week.usedRows;
-  const laneCap = Math.min(used, 6);
-  const nList = Math.max(1, m.todays.length);
-  let choice = null;
-  for (const fs of [14, 13, 12, 11]) {
-    const rowH = Math.round(fs * 1.5);
-    for (let lanes = laneCap; lanes >= Math.min(laneCap, 3); lanes--) {
-      if (nList * rowH <= avail - lanes * LANE + LANE_GAP) { choice = { fs, rowH, lanes, rows: nList }; break; }
-    }
-    if (choice) break;
-  }
-  if (!choice) {
-    const lanes = Math.min(laneCap, 3), fs = 11, rowH = 16;
-    choice = { fs, rowH, lanes, rows: Math.max(1, Math.floor((avail - lanes * LANE + LANE_GAP) / rowH)) };
-  }
-
-  // ---- week panel ----
-  const pn = panel(w);
-  const PADX = 6;
-  pn.setPadding(6, PADX, 6, PADX);
-  const IW = W - 2 * PADX, GAP = 2;
-  const colW = (IW - 6 * GAP) / 7;
-  const wdRow = hstack(pn, IW, 11);
-  pn.addSpacer(3);   // keep weekday labels and day numbers clearly apart
-  const numRow = hstack(pn, IW, 22);
-  for (let c = 0; c < 7; c++) {
-    const d = ymdAdd(m.ws, c), isToday = d === m.today;
-    const a = hstack(wdRow, colW, 11);
-    a.centerAlignContent();
-    a.addSpacer();
-    addText(a, WEEKDAYS[c], 9, "mediumSystemFont", isToday ? THEME.text : THEME.faint);
-    a.addSpacer();
-    const b = hstack(numRow, colW, 22);
-    b.centerAlignContent();
-    b.addSpacer();
-    if (isToday) {
-      const circ = hstack(b, 22, 22);
-      circ.cornerRadius = 11;
-      circ.backgroundColor = color(THEME.today);
-      circ.centerAlignContent();
-      circ.addSpacer();
-      addText(circ, ymdParts(d)[2], 12, "boldSystemFont", "#FFFFFF", { scale: 0.7 });
-      circ.addSpacer();
-    } else {
-      addText(b, ymdParts(d)[2], 13, "semiboldSystemFont", THEME.text, { scale: 0.7 });
-    }
-    b.addSpacer();
-    if (c < 6) { wdRow.addSpacer(GAP); numRow.addSpacer(GAP); }
-  }
-  const overflow = used > choice.lanes;
-  const showRows = overflow ? choice.lanes - 1 : choice.lanes;
-  const hidden = [0, 0, 0, 0, 0, 0, 0];
-  const byRow = {};
-  for (const p of m.week.placed) {
-    if (p.r >= showRows) { for (let c = p.c0; c <= p.c1; c++) hidden[c]++; continue; }
-    (byRow[p.r] = byRow[p.r] || []).push(p);
-  }
-  if (choice.lanes > 0) pn.addSpacer(5);
-  for (let r = 0; r < showRows; r++) {
-    const items = (byRow[r] || []).slice().sort((a, b) => a.c0 - b.c0);
-    const rs = hstack(pn, IW, LANE_H);
-    const lane = [];
-    let c = 0;
-    for (const p of items) {
-      while (c < p.c0) { hstack(rs, colW, LANE_H); if (c < 6) rs.addSpacer(GAP); c++; }
-      const span = p.c1 - p.c0 + 1;
-      const cw = colW * span + GAP * (span - 1);
-      const chip = hstack(rs, cw, LANE_H);
-      chip.cornerRadius = 3;
-      chip.backgroundColor = color(p.e.color, 0.26);
-      chip.centerAlignContent();
-      bar(chip, p.e.color, 2.5, LANE_H).cornerRadius = 1;
-      chip.addSpacer(2);
-      addText(chip, p.e.title, 8, "semiboldSystemFont", "#FFFFFF", { scale: 0.85 });
-      chip.addSpacer();
-      lane.push({ c0: p.c0, c1: p.c1, title: p.e.title, color: p.e.color });
-      c = p.c1 + 1;
-      if (c <= 6) rs.addSpacer(GAP);
-    }
-    rs.addSpacer();   // fixed-size stacks centre their content; keep columns left-aligned
-    out.lanes.push(lane);
-    if (r < showRows - 1) pn.addSpacer(LANE_GAP);
-  }
-  if (overflow) {
-    pn.addSpacer(LANE_GAP);
-    const rs = hstack(pn, IW, LANE_H);
-    for (let c = 0; c < 7; c++) {
-      const cell = hstack(rs, colW, LANE_H);
-      cell.centerAlignContent();
-      cell.addSpacer();
-      if (hidden[c]) addText(cell, "+" + hidden[c], 8, "semiboldSystemFont", THEME.sub);
-      cell.addSpacer();
-      if (c < 6) rs.addSpacer(GAP);
-    }
-    out.more = hidden.slice();
-  }
-
-  // ---- today list ----
-  w.addSpacer(9);
-  const th = hstack(w, W, 14);
-  th.centerAlignContent();
-  addText(th, "今日行程", 12, "boldSystemFont", THEME.text);
-  th.addSpacer();
-  const remain = m.upcoming.length;
-  const cnt = m.todays.length ? (remain ? "還有 " + remain + " 項" : "今天行程已結束") : "";
-  if (cnt) addText(th, cnt, 10, "mediumSystemFont", THEME.sub);
-  w.addSpacer(4);
-
-  const { fs, rowH } = choice;
-  if (!m.todays.length) {
-    addText(w, "今天沒有行程", fs, "mediumSystemFont", THEME.sub);
-    out.list.push({ time: "", title: "今天沒有行程" });
-  } else {
-    let shown = m.todays, more = 0;
-    if (m.todays.length > choice.rows) {
-      shown = m.todays.slice(0, Math.max(0, choice.rows - 1));
-      more = m.todays.length - shown.length;
-    }
-    const timeW = Math.round(fs * 2.9);
-    for (const e of shown) {
-      const row = listRow(e);
-      const dim = m.upcoming.indexOf(e) < 0;
-      addEventRow(w, row, fs, timeW, rowH, dim);
-      out.list.push({ time: row.time, title: row.title, color: row.color, done: dim });
-    }
-    if (more) {
-      const mr = hstack(w, 0, rowH);
-      mr.centerAlignContent();
-      mr.addSpacer(Math.max(3, fs * 0.26) + Math.round(fs * 0.5));
-      addText(mr, "還有 " + more + " 項", fs * 0.85, "mediumSystemFont", THEME.sub);
-      out.list.push({ time: "", title: "還有 " + more + " 項" });
-    }
-  }
+  const [W, H] = innerSize("large", size);
+  const w = baseWidget("large");
+  const out = { family: "large", list: [] };
+  const GAP = 10;
+  const hh = addHeader(w, m, W, 18, out);
+  w.addSpacer(GAP);
+  const avail = H - hh - GAP - (m.note ? NOTE_H : 0);
+  const fit = fitList(m.todays.length, avail, [16, 15, 14, 13, 12]);
+  addTodayList(w, m, fit, Math.round(fit.fs * 2.9), n => "還有 " + n + " 項", out);
   w.addSpacer();
-  out.fontSize = fs;
-  out.laneRows = choice.lanes;
+  addNote(w, m, W, out);
+  out.fontSize = fit.fs;
+  out.rows = fit.rows;
   return { widget: w, layout: out };
 }
 
+// Medium: compact header + full-width today list (no week strip).
 function buildMedium(m, size) {
-  const W = size[0] - 28, H = size[1] - 24;
-  const w = baseWidget(12);
-  const out = { family: "medium", list: [], strip: [] };
-  const root = hstack(w, W, H);
-  const LW = 116;
-
-  // left: date + week strip
-  const L = vstack(root, LW, H);
-  const dp = ymdParts(m.today);
-  const top = hstack(L, LW, 0);
-  top.bottomAlignContent();
-  addText(top, dp[2], 34, "boldRoundedSystemFont", THEME.text);
-  top.addSpacer(6);
-  const tcol = vstack(top);
-  addText(tcol, WEEKDAYS[ymdDow(m.today)], 12, "boldSystemFont", THEME.today);
-  addText(tcol, dp[1] + "月", 11, "mediumSystemFont", THEME.sub);
-  tcol.addSpacer(5);
-  top.addSpacer();
-  out.date = dp[1] + "/" + dp[2] + " " + WEEKDAYS[ymdDow(m.today)];
-  L.addSpacer();
-  const GAP = 1, cw = (LW - 6 * GAP) / 7;
-  const s1 = hstack(L, LW, 10), s2 = hstack(L, LW, 16), s3 = hstack(L, LW, 6);
-  for (let c = 0; c < 7; c++) {
-    const d = ymdAdd(m.ws, c), isToday = d === m.today;
-    const a = hstack(s1, cw, 10); a.addSpacer();
-    addText(a, WD_SHORT[c], 8, "mediumSystemFont", isToday ? THEME.text : THEME.faint);
-    a.addSpacer();
-    const b = hstack(s2, cw, 16); b.centerAlignContent(); b.addSpacer();
-    if (isToday) {
-      const circ = hstack(b, 16, 16);
-      circ.cornerRadius = 8;
-      circ.backgroundColor = color(THEME.today);
-      circ.centerAlignContent(); circ.addSpacer();
-      addText(circ, ymdParts(d)[2], 9, "boldSystemFont", "#FFFFFF", { scale: 0.7 });
-      circ.addSpacer();
-    } else {
-      addText(b, ymdParts(d)[2], 9.5, "semiboldSystemFont", THEME.text, { scale: 0.7 });
-    }
-    b.addSpacer();
-    const dots = dayColors(m.events, d, 3);
-    const dc = hstack(s3, cw, 6); dc.centerAlignContent(); dc.addSpacer();
-    dots.forEach((hex, i) => {
-      const dot = hstack(dc, 3.5, 3.5); dot.cornerRadius = 1.75; dot.backgroundColor = color(hex);
-      if (i < dots.length - 1) dc.addSpacer(1);
-    });
-    dc.addSpacer();
-    out.strip.push({ day: ymdParts(d)[2], today: isToday, dots: dots.length });
-    if (c < 6) { s1.addSpacer(GAP); s2.addSpacer(GAP); s3.addSpacer(GAP); }
-  }
-  if (m.note) { L.addSpacer(3); addText(L, m.note, 7.5, "mediumSystemFont", THEME.faint, { scale: 0.6 }); }
-
-  root.addSpacer(10);
-  const div = hstack(root, 0.6, H); div.backgroundColor = color(THEME.border[0], 0.12);
-  root.addSpacer(10);
-
-  // right: upcoming list
-  const R = vstack(root, 0, H);
-  const allDone = m.todays.length > 0 && m.upcoming.length === 0;
-  const list = allDone ? m.todays : m.upcoming;
-  const rh = hstack(R, 0, 14);
-  rh.centerAlignContent();
-  addText(rh, allDone ? "今日行程（已結束）" : "接下來", 11, "boldSystemFont", THEME.sub);
-  rh.addSpacer();
-  if (m.upcoming.length) addText(rh, m.upcoming.length + " 項", 10, "mediumSystemFont", THEME.faint);
-  R.addSpacer(4);
-  const fs = 12.5, rowH = 18;
-  const maxRows = Math.max(1, Math.floor((H - 18) / rowH));
-  if (!m.todays.length) {
-    addText(R, "今天沒有行程", fs, "mediumSystemFont", THEME.sub);
-    out.list.push({ time: "", title: "今天沒有行程" });
-  } else {
-    let shown = list, more = 0;
-    if (list.length > maxRows) { shown = list.slice(0, maxRows - 1); more = list.length - shown.length; }
-    for (const e of shown) {
-      const row = listRow(e);
-      addEventRow(R, row, fs, Math.round(fs * 2.9), rowH, allDone);
-      out.list.push({ time: row.time, title: row.title, color: row.color, done: allDone });
-    }
-    if (more) {
-      addText(R, "還有 " + more + " 項", 10.5, "mediumSystemFont", THEME.sub);
-      out.list.push({ time: "", title: "還有 " + more + " 項" });
-    }
-  }
-  R.addSpacer();
+  const [W, H] = innerSize("medium", size);
+  const w = baseWidget("medium");
+  const out = { family: "medium", list: [] };
+  const GAP = 6;
+  const hh = addHeader(w, m, W, 15, out);
+  w.addSpacer(GAP);
+  const avail = H - hh - GAP - (m.note ? NOTE_H : 0);
+  const fit = fitList(m.todays.length, avail, [14, 13.5, 13, 12.5, 12]);
+  addTodayList(w, m, fit, Math.round(fit.fs * 2.9), n => "還有 " + n + " 項", out);
+  w.addSpacer();
+  addNote(w, m, W, out);
+  out.fontSize = fit.fs;
+  out.rows = fit.rows;
   return { widget: w, layout: out };
 }
 
+// Small (CarPlay / iPhone): one-line date bar「12/21 週一 … N 項」+ today's full list.
 function buildSmall(m, size) {
-  const W = size[0] - 24;
-  const w = baseWidget(12);
-  w.setPadding(12, 12, 12, 12);
+  const [W, H] = innerSize("small", size);
+  const w = baseWidget("small");
   const out = { family: "small", list: [] };
-  const dp = ymdParts(m.today);
-  const top = hstack(w, W, 0);
-  top.bottomAlignContent();
-  addText(top, dp[2], 32, "boldRoundedSystemFont", THEME.text);
-  top.addSpacer(6);
-  const tcol = vstack(top);
-  addText(tcol, WEEKDAYS[ymdDow(m.today)], 12, "boldSystemFont", THEME.today);
-  addText(tcol, dp[1] + "月", 10.5, "mediumSystemFont", THEME.sub);
-  tcol.addSpacer(4);
+  const dp = ymdParts(m.today), wd = WEEKDAYS[ymdDow(m.today)];
+  const HDR = 18, GAP = 6;
+  const top = hstack(w, W, HDR);
+  top.centerAlignContent();
+  addText(top, dp[1] + "/" + dp[2], 15, "boldSystemFont", THEME.text);
+  top.addSpacer(5);
+  addText(top, wd, 13, "semiboldSystemFont", THEME.weekday);
   top.addSpacer();
-  out.date = dp[1] + "/" + dp[2] + " " + WEEKDAYS[ymdDow(m.today)];
+  const count = m.todays.length + " 項";
+  addText(top, count, 11, "mediumSystemFont", THEME.sub);
+  out.date = dp[1] + "/" + dp[2] + " " + wd;
+  out.count = count;
+  w.addSpacer(GAP);
 
-  const remain = m.upcoming.length;
-  const summary = !m.todays.length ? "今天沒有行程" : remain ? "今天還有 " + remain + " 項" : "今天行程已結束";
-  const sm = hstack(w, W, 0);
-  addText(sm, summary, 10.5, "semiboldSystemFont", THEME.sub);
-  sm.addSpacer();
-  out.summary = summary;
-  w.addSpacer(6);
-
-  const list = remain ? m.upcoming : m.todays;
-  const fs = 11.5, rowH = 17;
-  const n = m.note ? 2 : 3;   // leave room for the status line
-  for (const e of list.slice(0, n)) {
-    const row = listRow(e);
-    addEventRow(w, row, fs, Math.round(fs * 2.7), rowH, !remain);
-    out.list.push({ time: row.time, title: row.title, color: row.color, done: !remain });
-  }
+  const avail = H - HDR - GAP - (m.note ? NOTE_H : 0);
+  const fit = fitList(m.todays.length, avail, [13.5, 13, 12.5, 12]);
+  addTodayList(w, m, fit, Math.round(fit.fs * 2.7), n => "+" + n + " 項", out);
   w.addSpacer();
-  if (m.note) { addText(w, m.note, 7.5, "mediumSystemFont", THEME.faint, { scale: 0.6 }); out.note = m.note; }
+  addNote(w, m, W, out);
+  out.fontSize = fit.fs;
+  out.rows = fit.rows;
   return { widget: w, layout: out };
 }
 
@@ -807,7 +611,7 @@ function buildAccessory(m, family) {
 }
 
 function messageWidget(title, body, hint) {
-  const w = baseWidget(16);
+  const w = baseWidget("message");
   addText(w, "📅", 26, "systemFont", THEME.text);
   w.addSpacer(6);
   addText(w, title, 15, "boldSystemFont", THEME.text, { lines: 2, scale: 0.7 });
@@ -897,8 +701,8 @@ async function runScript() {
 globalThis.__cw = {
   CONFIG, CAL_COLORS, OTHER_COLOR, calColor, validHex, tp, ymdAdd, ymdDow, ymdDiff, weekStartOf, toDate,
   cleanTitle, titleTime, stripTitleTime, normalizeEvent, normalizeEvents, todaysEvents, timeLabel, listRow,
-  endMinute, upcomingOf, layoutWeek, dayColors, validSchedule, readCache, writeCache, loadRemote, loadNative,
-  getData, statusNote, parseParam, buildModel, buildWidget, run, runScript, messageWidget,
+  endMinute, upcomingOf, validSchedule, readCache, writeCache, loadRemote, loadNative,
+  getData, statusNote, parseParam, PAD, buildModel, buildWidget, run, runScript, messageWidget,
 };
 
 if (!globalThis.__CW_NO_AUTORUN__) {
