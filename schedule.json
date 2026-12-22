@@ -1,10 +1,10 @@
 {
  "schema": 1,
- "today": "2026-12-22",
+ "today": "2026-12-23",
  "weekStart": "2026-12-20",
  "weekEnd": "2026-12-26",
  "timezone": "Asia/Taipei",
- "generatedAt": "2026-12-22T03:04:11+08:00",
+ "generatedAt": "2026-12-23T03:06:24+08:00",
  "colors": {
   "Kuan": "#34D058",
   "Puffy": "#FF9500",
@@ -172,6 +172,14 @@
    "allDay": false,
    "calendar": "Puffy",
    "color": "#FF9500"
+  },
+  {
+   "title": "7號suit舍",
+   "start": "2026-12-24T14:00:00+08:00",
+   "end": "2026-12-24T15:00:00+08:00",
+   "allDay": false,
+   "calendar": "Kuan",
+   "color": "#34D058"
   },
   {
    "title": "14:30阿姆",
