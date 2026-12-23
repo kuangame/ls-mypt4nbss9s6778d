@@ -1,10 +1,10 @@
 {
  "schema": 1,
- "today": "2026-12-23",
+ "today": "2026-12-24",
  "weekStart": "2026-12-20",
  "weekEnd": "2026-12-26",
  "timezone": "Asia/Taipei",
- "generatedAt": "2026-12-23T03:06:24+08:00",
+ "generatedAt": "2026-12-24T03:08:15+08:00",
  "colors": {
   "Kuan": "#34D058",
   "Puffy": "#FF9500",
@@ -185,14 +185,6 @@
    "title": "14:30阿姆",
    "start": "2026-12-24T15:30:00+08:00",
    "end": "2026-12-24T16:30:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "12:00小孩游泳",
-   "start": "2026-12-25T12:00:00+08:00",
-   "end": "2026-12-25T13:00:00+08:00",
    "allDay": false,
    "calendar": "Puffy",
    "color": "#FF9500"
