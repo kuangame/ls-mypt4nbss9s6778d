@@ -26,7 +26,7 @@ const CONFIG = {
   timeoutSec: 8,
   cacheFile: "calendar_widget_schedule.json",
   refreshMinutes: 30,
-  openUrl: "calshow://",
+  openUrl: "shortcuts://run-shortcut?name=TimeTree",
 };
 
 // ---------------- colours (same as render.py CAL_COLORS / cal_color) ----------------
