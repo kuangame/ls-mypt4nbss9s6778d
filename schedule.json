@@ -1,10 +1,10 @@
 {
  "schema": 1,
- "today": "2026-12-24",
+ "today": "2026-12-25",
  "weekStart": "2026-12-20",
  "weekEnd": "2026-12-26",
  "timezone": "Asia/Taipei",
- "generatedAt": "2026-12-24T03:08:15+08:00",
+ "generatedAt": "2026-12-25T03:13:11+08:00",
  "colors": {
   "Kuan": "#34D058",
   "Puffy": "#FF9500",
@@ -180,14 +180,6 @@
    "allDay": false,
    "calendar": "Kuan",
    "color": "#34D058"
-  },
-  {
-   "title": "14:30阿姆",
-   "start": "2026-12-24T15:30:00+08:00",
-   "end": "2026-12-24T16:30:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
   },
   {
    "title": "11:00 全國with秀",
