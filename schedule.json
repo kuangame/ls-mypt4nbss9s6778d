@@ -1,10 +1,10 @@
 {
  "schema": 1,
- "today": "2026-12-26",
- "weekStart": "2026-12-20",
- "weekEnd": "2026-12-26",
+ "today": "2026-12-27",
+ "weekStart": "2026-12-27",
+ "weekEnd": "2027-01-02",
  "timezone": "Asia/Taipei",
- "generatedAt": "2026-12-26T13:13:45+08:00",
+ "generatedAt": "2026-12-27T03:05:02+08:00",
  "colors": {
   "Kuan": "#34D058",
   "Puffy": "#FF9500",
@@ -22,174 +22,6 @@
    "color": "#C64DFF"
   },
   {
-   "title": "午丁政森 王葳",
-   "start": "2026-12-20T00:00:00+08:00",
-   "end": "2026-12-20T23:59:59+08:00",
-   "allDay": true,
-   "calendar": "新象園",
-   "color": "#F2C230"
-  },
-  {
-   "title": "5:30 棕櫚湖 with張醫師",
-   "start": "2026-12-20T11:30:00+08:00",
-   "end": "2026-12-20T12:30:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "14:00小孩游泳",
-   "start": "2026-12-20T14:00:00+08:00",
-   "end": "2026-12-20T15:00:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "4:00 小孩口袋派對",
-   "start": "2026-12-20T16:00:00+08:00",
-   "end": "2026-12-20T17:00:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "12:00 小孩golf 日出",
-   "start": "2026-12-20T17:30:00+08:00",
-   "end": "2026-12-20T18:30:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "3:00 玹吉他",
-   "start": "2026-12-21T16:00:00+08:00",
-   "end": "2026-12-21T17:00:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "KR吃飯",
-   "start": "2026-12-21T18:00:00+08:00",
-   "end": "2026-12-21T19:00:00+08:00",
-   "allDay": false,
-   "calendar": "Kuan",
-   "color": "#34D058"
-  },
-  {
-   "title": "12:30 玹蘿恩",
-   "start": "2026-12-21T18:30:00+08:00",
-   "end": "2026-12-21T19:30:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "10:00啾比洗澡",
-   "start": "2026-12-22T10:00:00+08:00",
-   "end": "2026-12-22T11:00:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "14:00 嬋柔",
-   "start": "2026-12-22T10:30:00+08:00",
-   "end": "2026-12-22T11:30:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "店休",
-   "start": "2026-12-22T12:30:00+08:00",
-   "end": "2026-12-22T13:30:00+08:00",
-   "allDay": false,
-   "calendar": "新象園",
-   "color": "#F2C230"
-  },
-  {
-   "title": "安疼",
-   "start": "2026-12-22T13:00:00+08:00",
-   "end": "2026-12-22T14:00:00+08:00",
-   "allDay": false,
-   "calendar": "Kuan",
-   "color": "#34D058"
-  },
-  {
-   "title": "致然",
-   "start": "2026-12-22T15:30:00+08:00",
-   "end": "2026-12-22T16:30:00+08:00",
-   "allDay": false,
-   "calendar": "Kuan",
-   "color": "#34D058"
-  },
-  {
-   "title": "1月23號新人簽約 10:30",
-   "start": "2026-12-22T21:00:00+08:00",
-   "end": "2026-12-22T22:00:00+08:00",
-   "allDay": false,
-   "calendar": "新象園",
-   "color": "#F2C230"
-  },
-  {
-   "title": "12:00 棕梠湖 高虎",
-   "start": "2026-12-23T10:30:00+08:00",
-   "end": "2026-12-23T11:30:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "5:00 蘿恩",
-   "start": "2026-12-23T14:30:00+08:00",
-   "end": "2026-12-23T15:30:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "玹信賴 2:40",
-   "start": "2026-12-23T16:30:00+08:00",
-   "end": "2026-12-23T17:30:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "圈休",
-   "start": "2026-12-24T00:00:00+08:00",
-   "end": "2026-12-24T23:59:59+08:00",
-   "allDay": true,
-   "calendar": "圈 aww",
-   "color": "#2E9BFF"
-  },
-  {
-   "title": "13:00 坎甲不痛",
-   "start": "2026-12-24T10:30:00+08:00",
-   "end": "2026-12-24T11:30:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
-   "title": "7號suit舍",
-   "start": "2026-12-24T14:00:00+08:00",
-   "end": "2026-12-24T15:00:00+08:00",
-   "allDay": false,
-   "calendar": "Kuan",
-   "color": "#34D058"
-  },
-  {
-   "title": "11:00 全國with秀",
-   "start": "2026-12-25T15:00:00+08:00",
-   "end": "2026-12-25T16:00:00+08:00",
-   "allDay": false,
-   "calendar": "Puffy",
-   "color": "#FF9500"
-  },
-  {
    "title": "小孩放假",
    "start": "2026-12-25T18:00:00+08:00",
    "end": "2026-12-27T19:00:00+08:00",
@@ -198,12 +30,180 @@
    "color": "#FF9500"
   },
   {
-   "title": "晚 曾亮瑜&羅羿文",
-   "start": "2026-12-26T00:00:00+08:00",
-   "end": "2026-12-26T23:59:59+08:00",
+   "title": "10:00 1/23晚宴新人簽約",
+   "start": "2026-12-27T10:30:00+08:00",
+   "end": "2026-12-27T11:30:00+08:00",
+   "allDay": false,
+   "calendar": "新象園",
+   "color": "#F2C230"
+  },
+  {
+   "title": "11:00子玲golf",
+   "start": "2026-12-27T17:30:00+08:00",
+   "end": "2026-12-27T18:30:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "2:30 小孩游泳",
+   "start": "2026-12-27T17:30:00+08:00",
+   "end": "2026-12-27T18:30:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "10:00 ai體雕",
+   "start": "2026-12-28T09:00:00+08:00",
+   "end": "2026-12-28T10:00:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "3470球隊例賽(暫定",
+   "start": "2026-12-28T11:30:00+08:00",
+   "end": "2026-12-28T12:30:00+08:00",
+   "allDay": false,
+   "calendar": "Kuan",
+   "color": "#34D058"
+  },
+  {
+   "title": "圈休",
+   "start": "2026-12-29T00:00:00+08:00",
+   "end": "2026-12-29T23:59:59+08:00",
+   "allDay": true,
+   "calendar": "圈 aww",
+   "color": "#2E9BFF"
+  },
+  {
+   "title": "Daisy meeting",
+   "start": "2026-12-29T20:30:00+08:00",
+   "end": "2026-12-29T21:30:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "9點植籽&15點Nikki",
+   "start": "2026-12-30T00:00:00+08:00",
+   "end": "2026-12-30T23:59:59+08:00",
+   "allDay": true,
+   "calendar": "圈 aww",
+   "color": "#2E9BFF"
+  },
+  {
+   "title": "圈休",
+   "start": "2026-12-30T00:00:00+08:00",
+   "end": "2026-12-30T23:59:59+08:00",
+   "allDay": true,
+   "calendar": "圈 aww",
+   "color": "#2E9BFF"
+  },
+  {
+   "title": "樂活媽咪home",
+   "start": "2026-12-30T00:00:00+08:00",
+   "end": "2026-12-30T23:59:59+08:00",
+   "allDay": true,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "10:00啾比洗澡",
+   "start": "2026-12-30T10:00:00+08:00",
+   "end": "2026-12-30T11:00:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "3:30 a Lon",
+   "start": "2026-12-30T11:30:00+08:00",
+   "end": "2026-12-30T12:30:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "a lon",
+   "start": "2026-12-30T12:00:00+08:00",
+   "end": "2026-12-30T13:00:00+08:00",
+   "allDay": false,
+   "calendar": "Kuan",
+   "color": "#34D058"
+  },
+  {
+   "title": "2:00 嬋柔",
+   "start": "2026-12-30T14:30:00+08:00",
+   "end": "2026-12-30T15:30:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "碳所(育慶，帥哥)",
+   "start": "2026-12-30T18:30:00+08:00",
+   "end": "2026-12-30T19:30:00+08:00",
+   "allDay": false,
+   "calendar": "Kuan",
+   "color": "#34D058"
+  },
+  {
+   "title": "19:00探索",
+   "start": "2026-12-31T10:30:00+08:00",
+   "end": "2026-12-31T11:30:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "13:00 liher",
+   "start": "2026-12-31T13:00:00+08:00",
+   "end": "2026-12-31T14:00:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "哲七",
+   "start": "2026-12-31T14:00:00+08:00",
+   "end": "2026-12-31T15:00:00+08:00",
+   "allDay": false,
+   "calendar": "Kuan",
+   "color": "#34D058"
+  },
+  {
+   "title": "小孩放假",
+   "start": "2027-01-01T18:00:00+08:00",
+   "end": "2027-01-03T19:00:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
+  },
+  {
+   "title": "午宴劉汶璇 魏紹華",
+   "start": "2027-01-02T00:00:00+08:00",
+   "end": "2027-01-02T23:59:59+08:00",
    "allDay": true,
    "calendar": "新象園",
    "color": "#F2C230"
+  },
+  {
+   "title": "14:30 04/03新人簽約",
+   "start": "2027-01-02T14:30:00+08:00",
+   "end": "2027-01-02T15:30:00+08:00",
+   "allDay": false,
+   "calendar": "新象園",
+   "color": "#F2C230"
+  },
+  {
+   "title": "小孩坎甲不痛 12:00",
+   "start": "2027-01-02T22:00:00+08:00",
+   "end": "2027-01-02T23:00:00+08:00",
+   "allDay": false,
+   "calendar": "Puffy",
+   "color": "#FF9500"
   }
  ]
 }
